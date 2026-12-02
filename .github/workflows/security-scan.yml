@@ -20,7 +20,7 @@ env:
 jobs:
   brakeman:
     name: Brakeman Security Scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
 
@@ -82,7 +82,7 @@ jobs:
 
   dependency-check:
     name: Dependency Vulnerability Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
 
@@ -247,7 +247,7 @@ jobs:
   # Dynamic Application Security Testing (DAST)
   ssrf-protection:
     name: SSRF Protection Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:15-alpine
@@ -312,7 +312,7 @@ jobs:
 
   authentication-test:
     name: Authentication Security Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:15-alpine
@@ -370,7 +370,7 @@ jobs:
 
   sql-injection-test:
     name: SQL Injection Protection Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:15-alpine

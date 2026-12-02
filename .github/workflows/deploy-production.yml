@@ -56,7 +56,7 @@ jobs:
 
   test:
     name: Run Full Test Suite
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: validate
     if: github.event.inputs.skip_tests != 'true'
 

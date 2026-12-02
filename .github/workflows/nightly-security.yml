@@ -13,7 +13,7 @@ permissions:
 jobs:
   full-security-audit:
     name: Complete Security Audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     services:
