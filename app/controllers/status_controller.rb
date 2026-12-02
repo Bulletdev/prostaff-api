@@ -19,30 +19,38 @@ class StatusController < ActionController::API
   }.freeze
 
   def index
-    cached = Rails.cache.fetch('status_page/v2', expires_in: 30.seconds) do
-      components = build_component_statuses
-      incidents  = build_incidents
-      uptime     = build_uptime_history
-      indicator, description = overall_status(components)
+    cached = Rails.cache.fetch('status_page/v2', expires_in: 30.seconds) { build_status_payload }
 
-      {
-        status: { indicator: indicator, description: description },
-        components: components,
-        incidents: incidents,
-        uptime_history: uptime
-      }
-    end
-
-    render json: cached.merge(
-      page: {
-        id: 'prostaff',
-        name: 'ProStaff',
-        url: 'https://status.prostaff.gg',
-        time_zone: 'UTC',
-        updated_at: Time.current.iso8601
-      }
-    ), status: :ok
+    render json: cached.merge(page: page_meta), status: :ok
   end
+
+  def build_status_payload
+    components = build_component_statuses
+    indicator, description = overall_status(components)
+
+    {
+      status: { indicator: indicator, description: description },
+      components: components,
+      incidents: build_incidents,
+      uptime_history: build_uptime_history
+    }
+  end
+
+  def page_meta
+    {
+      id: 'prostaff',
+      name: 'ProStaff',
+      url: 'https://status.prostaff.gg',
+      time_zone: 'UTC',
+      updated_at: Time.current.iso8601
+    }
+  end
+
+  STATUS_ESCALATION = [
+    ['major_outage',          'major',    'Major System Outage'],
+    ['partial_outage',        'critical', 'Partial System Outage'],
+    ['degraded_performance',  'minor',    'Partially Degraded Service']
+  ].freeze
 
   private
 
@@ -154,14 +162,10 @@ class StatusController < ActionController::API
   def overall_status(components)
     statuses = components.map { |c| c[:status] }
 
-    if statuses.any? { |s| s == 'major_outage' }
-      ['major', 'Major System Outage']
-    elsif statuses.any? { |s| s == 'partial_outage' }
-      ['critical', 'Partial System Outage']
-    elsif statuses.any? { |s| s == 'degraded_performance' }
-      ['minor', 'Partially Degraded Service']
-    else
-      ['none', 'All Systems Operational']
+    STATUS_ESCALATION.each do |check, indicator, description|
+      return [indicator, description] if statuses.include?(check)
     end
+
+    ['none', 'All Systems Operational']
   end
 end

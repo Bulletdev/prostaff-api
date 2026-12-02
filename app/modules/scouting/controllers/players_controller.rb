@@ -8,7 +8,8 @@ module Scouting
       include MetaIntelligence::OeStatSerializable
 
       before_action :set_scouting_target,
-                    only: %i[show update destroy sync import_to_roster competitive_profile oe_history matches]
+                    only: %i[show update destroy sync import_to_roster
+                             competitive_profile oe_history matches]
       before_action :require_management!, only: %i[import_to_roster]
 
       # GET /api/v1/scouting/players
@@ -599,7 +600,7 @@ module Scouting
 
       # Returns [peak_tier, peak_rank] — keeps the stored peak unless the current rank is provably higher.
       # Master+ has no divisions so LP is the tiebreaker; below Master, roman numeral rank I > II > III > IV.
-      def resolve_peak(current_tier:, current_lp:, stored_peak_tier:, stored_peak_rank:)
+      def resolve_peak(current_tier:, stored_peak_tier:, stored_peak_rank:, **)
         return [current_tier, nil] if stored_peak_tier.blank?
 
         current_idx = TIER_ORDER.index(current_tier&.upcase) || 0

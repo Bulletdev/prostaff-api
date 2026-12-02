@@ -5,7 +5,9 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     networks:
-      - coolify
+      coolify:
+        aliases:
+          - prostaff-postgres
     volumes:
       - postgres-data:/var/lib/postgresql/data
     environment:
@@ -28,7 +30,9 @@ services:
     restart: unless-stopped
     command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
     networks:
-      - coolify
+      coolify:
+        aliases:
+          - prostaff-redis
     volumes:
       - redis-data:/data
     healthcheck:
@@ -130,9 +134,9 @@ services:
       RAILS_ENV: production
       WEB_CONCURRENCY: '4'
       RAILS_MAX_THREADS: '5'
-      DATABASE_URL: 'postgresql://${POSTGRES_USER:-prostaff}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-prostaff_production}'
-      # Connect to Redis via Docker network hostname
-      REDIS_URL: 'redis://default:${REDIS_PASSWORD}@redis:6379/0'
+      DATABASE_URL: 'postgresql://${POSTGRES_USER:-prostaff}:${POSTGRES_PASSWORD}@prostaff-postgres:5432/${POSTGRES_DB:-prostaff_production}'
+      # Connect to Redis via unique alias to avoid DNS clash with Coolify's own redis
+      REDIS_URL: 'redis://default:${REDIS_PASSWORD}@prostaff-redis:6379/0'
       ELASTICSEARCH_URL: '${ELASTICSEARCH_URL:-http://elastic:9200}'
       RAILS_LOG_TO_STDOUT: 'true'
       PORT: 3000
@@ -197,8 +201,8 @@ services:
       - coolify
     environment:
       RAILS_ENV: production
-      DATABASE_URL: 'postgresql://${POSTGRES_USER:-prostaff}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-prostaff_production}'
-      REDIS_URL: 'redis://default:${REDIS_PASSWORD}@redis:6379/0'
+      DATABASE_URL: 'postgresql://${POSTGRES_USER:-prostaff}:${POSTGRES_PASSWORD}@prostaff-postgres:5432/${POSTGRES_DB:-prostaff_production}'
+      REDIS_URL: 'redis://default:${REDIS_PASSWORD}@prostaff-redis:6379/0'
       ELASTICSEARCH_URL: '${ELASTICSEARCH_URL:-http://elastic:9200}'
       RAILS_MASTER_KEY: '${RAILS_MASTER_KEY}'
       RIOT_API_KEY: '${RIOT_API_KEY}'
