@@ -20,26 +20,28 @@ module Rack
     Rack::Attack.enabled = false if Rails.env.test?
 
     # Enable caching for Rack::Attack
-    # Development: MemoryStore (simples e rápido)
+    # Development: MemoryStore (simples e rapido)
     # Production: Redis DB 0 (persistente, compartilhado entre replicas)
     # Falls back to MemoryStore if Redis is unavailable
-    Rack::Attack.cache.store = if Rails.env.production? && ENV['REDIS_URL'].present?
-                                 begin
-                                   ActiveSupport::Cache::RedisCacheStore.new(
-                                     url: ENV['REDIS_URL'],
-                                     reconnect_attempts: 3,
-                                     error_handler: lambda { |_method:, _returning:, exception:|
-                                       Rails.logger.warn "Rack::Attack Redis error: #{exception.message}"
-                                     },
-                                     namespace: 'rack_attack'
-                                   )
-                                 rescue StandardError => e
-                                   Rails.logger.warn "Failed to connect to Redis for Rack::Attack, falling back to MemoryStore: #{e.message}"
-                                   ActiveSupport::Cache::MemoryStore.new
-                                 end
-                               else
-                                 ActiveSupport::Cache::MemoryStore.new
-                               end
+    Rack::Attack.cache.store = begin
+      if Rails.env.production? && ENV['REDIS_URL'].present?
+        ActiveSupport::Cache::RedisCacheStore.new(
+          url: ENV['REDIS_URL'],
+          reconnect_attempts: 3,
+          error_handler: lambda { |_method:, _returning:, exception:|
+            Rails.logger.warn "Rack::Attack Redis error: #{exception.message}"
+          },
+          namespace: 'rack_attack'
+        )
+      else
+        ActiveSupport::Cache::MemoryStore.new
+      end
+    rescue StandardError => e
+      Rails.logger.warn(
+        "Rack::Attack Redis fallback to MemoryStore: #{e.message}"
+      )
+      ActiveSupport::Cache::MemoryStore.new
+    end
 
     # Allow health check endpoints (Docker healthchecks, monitoring, load balancers)
     HEALTH_PATHS = %w[/health /health/live /health/ready /health/detailed /up /api/health].freeze
@@ -64,9 +66,13 @@ module Rack
     end
 
     # Block known malicious bots and scrapers
-    MALICIOUS_BOTS = [
-      'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'rogerBot', 'SiteExplorer', 'OpenLinkProfiler', 'SEOkicks', 'Lipperhey', 'Exabot', 'BLEXBot', 'MegaIndex.ru', 'Cliqzbot', 'PetalBot', 'AspiegelBot', 'ZoominfoBot', 'DataForSeoBot', 'Bytespider', 'GPTBot', 'ChatGPT-User', 'CCBot', 'anthropic-ai', 'Claude-Web', 'cohere-ai', 'PerplexityBot', 'EmailCollector', 'EmailSiphon', 'EmailWolf', 'HTTrack', 'WebCopier', 'Teleport', 'TeleportPro', 'WebReaper', 'WebStripper', 'WebZip', 'BackDoorBot', 'Screaming Frog SEO Spider'
-    ].freeze
+    MALICIOUS_BOTS = %w[
+      AhrefsBot SemrushBot MJ12bot DotBot rogerBot SiteExplorer OpenLinkProfiler
+      SEOkicks Lipperhey Exabot BLEXBot MegaIndex.ru Cliqzbot PetalBot AspiegelBot
+      ZoominfoBot DataForSeoBot Bytespider GPTBot ChatGPT-User CCBot anthropic-ai
+      Claude-Web cohere-ai PerplexityBot EmailCollector EmailSiphon EmailWolf HTTrack
+      WebCopier Teleport TeleportPro WebReaper WebStripper WebZip BackDoorBot
+    ].push('Screaming Frog SEO Spider').freeze
 
     blocklist('block malicious bots') do |req|
       user_agent = req.user_agent.to_s.downcase
@@ -149,7 +155,11 @@ module Rack
       # Only log if request was actually blocked or throttled
       if %i[throttle blocklist].include?(req.env['rack.attack.match_type'])
         discriminator = req.env['rack.attack.matched']
-        Rails.logger.warn "[Rack::Attack] #{req.env['rack.attack.match_type'].to_s.capitalize} #{discriminator}: #{req.env['REQUEST_METHOD']} #{req.url} from #{req.remote_ip}"
+        match_type = req.env['rack.attack.match_type'].to_s.capitalize
+        Rails.logger.warn(
+          "[Rack::Attack] #{match_type} #{discriminator}: " \
+          "#{req.env['REQUEST_METHOD']} #{req.url} from #{req.remote_ip}"
+        )
       end
     end
   end

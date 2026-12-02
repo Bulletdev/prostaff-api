@@ -50,9 +50,9 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@09a7688d3b55cf0e976497ff046b70949eeaccfd  # v1
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4  # v1.346.0
         with:
-          ruby-version: 3.4.8
+          ruby-version: '3.4'
           bundler-cache: true
 
       - name: Install dependencies

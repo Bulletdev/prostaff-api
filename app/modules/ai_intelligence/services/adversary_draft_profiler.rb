@@ -157,15 +157,22 @@ class AdversaryDraftProfiler
   def extract_most_banned(es_data, local_data, has_ban)
     return [] unless has_ban || local_data
 
-    es_banned = if has_ban && es_data
-                  es_data['most_banned_against'] || es_data[:most_banned_against] || []
-                else
-                  []
-                end
-
-    local_banned = local_data ? local_data[:opponent_bans].map { |b| b[:champion] } : []
+    es_banned    = es_banned_champions(es_data, has_ban)
+    local_banned = local_banned_champions(local_data)
 
     (es_banned + local_banned).uniq.first(5)
+  end
+
+  def es_banned_champions(es_data, has_ban)
+    return [] unless has_ban && es_data
+
+    es_data['most_banned_against'] || es_data[:most_banned_against] || []
+  end
+
+  def local_banned_champions(local_data)
+    return [] unless local_data
+
+    local_data[:opponent_bans].map { |b| b[:champion] }
   end
 
   def extract_priority_picks(es_data)
