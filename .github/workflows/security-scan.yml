@@ -27,7 +27,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4  # v1.346.0
         with:
-          ruby-version: 3.4.8
+          ruby-version: '3.4'
           bundler-cache: true
 
       - name: Run Brakeman
@@ -89,7 +89,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4  # v1.346.0
         with:
-          ruby-version: 3.4.8
+          ruby-version: '3.4'
           bundler-cache: true
 
       - name: Update Vulnerability Database
@@ -277,7 +277,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4  # v1.346.0
         with:
-          ruby-version: 3.4.8
+          ruby-version: '3.4'
           bundler-cache: true
 
       - name: Setup Database
@@ -342,7 +342,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4  # v1.346.0
         with:
-          ruby-version: 3.4.8
+          ruby-version: '3.4'
           bundler-cache: true
 
       - name: Setup Database
@@ -400,7 +400,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4  # v1.346.0
         with:
-          ruby-version: 3.4.8
+          ruby-version: '3.4'
           bundler-cache: true
 
       - name: Setup Database
