@@ -91,8 +91,8 @@ gem 'ruby-openai', '~> 8.0', '>= 8.0.0'
 # S3-compatible storage for file uploads (Supabase Storage)
 gem 'aws-sdk-s3', '~> 1.0'
 
-# Linear algebra for AI draft analysis
-gem 'numo-narray', '~> 0.9'
+# Linear algebra for AI draft analysis (native ext - CI security jobs skip this group)
+gem 'numo-narray', '~> 0.9', group: :ml
 
 # Structured JSON logging (12-Factor XI)
 gem 'lograge'
