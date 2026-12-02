@@ -207,6 +207,15 @@ services:
       - coolify.type=application
       - traefik.enable=true
       - traefik.http.services.prostaff-api.loadbalancer.server.port=3000
+      - traefik.http.services.prostaff-api.loadbalancer.server.scheme=http
+      - traefik.http.services.prostaff-api.loadbalancer.sticky.cookie=true
+      - traefik.http.services.prostaff-api.loadbalancer.sticky.cookie.name=prostaff_lb
+      - traefik.http.services.prostaff-api.loadbalancer.sticky.cookie.httponly=true
+      - traefik.http.services.prostaff-api.loadbalancer.sticky.cookie.secure=true
+      - traefik.http.services.prostaff-api.loadbalancer.sticky.cookie.samesite=none
+      - traefik.http.services.prostaff-api.loadbalancer.healthcheck.path=/up
+      - traefik.http.services.prostaff-api.loadbalancer.healthcheck.interval=10s
+      - traefik.http.services.prostaff-api.loadbalancer.healthcheck.timeout=5s
       - traefik.docker.network=coolify
     environment:
       <<: *api-env
