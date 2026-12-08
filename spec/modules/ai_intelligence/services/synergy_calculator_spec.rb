@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe SynergyCalculator do
+RSpec.describe SynergyCalculator, :ml do
   describe '.call' do
     context 'when both champions have vectors' do
       before do
