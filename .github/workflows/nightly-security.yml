@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      BUNDLE_WITHOUT: ml
     services:
       postgres:
         image: postgres:14
@@ -50,8 +51,6 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
           cache-version: 1
-        env:
-          BUNDLE_WITHOUT: ml
 
       - name: Setup Database
         env:

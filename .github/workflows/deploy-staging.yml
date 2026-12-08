@@ -20,6 +20,8 @@ jobs:
   test:
     name: Run Tests
     runs-on: ubuntu-latest
+    env:
+      BUNDLE_WITHOUT: ml
 
     services:
       postgres:
@@ -55,8 +57,6 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
           cache-version: 1
-        env:
-          BUNDLE_WITHOUT: ml
 
       - name: Setup database
         env:
