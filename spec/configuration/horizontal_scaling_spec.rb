@@ -36,7 +36,8 @@ RSpec.describe 'Horizontal scaling configuration' do
       YAML.safe_load(
         Rails.root.join('docker/docker-compose.production.yml').read,
         permitted_classes: [],
-        symbolize_names: false
+        symbolize_names: false,
+        aliases: true
       )
     end
 
