@@ -19,7 +19,7 @@
 [![CodeQL](https://github.com/Bulletdev/prostaff-api/actions/workflows/codeql.yml/badge.svg)](https://github.com/Bulletdev/prostaff-api/actions/workflows/codeql.yml)
 
 
-[![Ruby Version](https://img.shields.io/badge/ruby-3.4.8-CC342D?logo=ruby)](https://www.ruby-lang.org/)
+[![Ruby Version](https://img.shields.io/badge/ruby-3.4.13-CC342D?logo=ruby)](https://www.ruby-lang.org/)
 [![Rails Version](https://img.shields.io/badge/rails-8.1.4-CC342D?logo=rubyonrails)](https://rubyonrails.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-blue.svg?logo=postgresql)](https://www.postgresql.org/)
 [![Redis](https://img.shields.io/badge/Redis-6+-red.svg?logo=redis)](https://redis.io/)
@@ -194,8 +194,8 @@ Local Docker services started by `docker compose up -d`:
 ╔══════════════════════╦════════════════════════════════════════════════════╗
 ║  LAYER               ║  TECNOLOGY                                         ║
 ╠══════════════════════╬════════════════════════════════════════════════════╣
-║  Language            ║  Ruby 3.4.8                                        ║
-║  Framework           ║  Rails 8.1.4 (API-only mode)                     ║
+║  Language            ║  Ruby 3.4.13                                        ║
+║  Framework           ║  Rails 8.1.4 (API-only mode)                       ║
 ║  Database            ║  PostgreSQL 14+                                    ║
 ║  Authentication      ║  JWT (access + refresh tokens) + Argon2id hashing  ║
 ║  URL Obfuscation     ║  HashID with Base62 encoding                       ║
@@ -474,7 +474,7 @@ graph TB
 ### Prerequisites
 
 ```
-[✓] Ruby 3.4.8+
+[✓] Ruby 3.4.13+
 [✓] PostgreSQL 14+
 [✓] Redis 6+
 ```
