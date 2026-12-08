@@ -273,9 +273,6 @@ jobs:
           echo "${{ secrets.PRODUCTION_SSH_KEY_B64 }}" | base64 -d > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H ${{ secrets.PRODUCTION_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
-          echo "Key type: $(head -1 ~/.ssh/id_rsa)"
-          echo "Key size: $(wc -c < ~/.ssh/id_rsa) bytes"
-          ssh -T -o StrictHostKeyChecking=no -o BatchMode=yes -v ${{ secrets.PRODUCTION_USER }}@${{ secrets.PRODUCTION_HOST }} "echo SSH_OK" 2>&1 | grep -iE "Authentication|identity|Offering|Accepted|debug1.*key" || true
 
       - name: Create deployment announcement
         run: |
