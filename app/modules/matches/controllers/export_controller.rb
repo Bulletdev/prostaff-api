@@ -68,8 +68,8 @@ module Matches
       end
 
       def build_row_hash(stat)
-        EXPORT_FIELDS.each_with_object({}) do |field, hash|
-          hash[field] = field == 'player_name' ? stat.player&.summoner_name : stat.public_send(field)
+        EXPORT_FIELDS.to_h do |field|
+          [field, field == 'player_name' ? stat.player&.summoner_name : stat.public_send(field)]
         end
       end
 

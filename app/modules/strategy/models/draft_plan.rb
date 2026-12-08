@@ -55,7 +55,7 @@ class DraftPlan < ApplicationRecord
   # @param note [String] Additional notes about the scenario
   def add_scenario(trigger:, action:, note: nil)
     self.if_then_scenarios ||= []
-    self.if_then_scenarios << {
+    if_then_scenarios << {
       trigger: trigger,
       action: action,
       note: note,
@@ -75,7 +75,7 @@ class DraftPlan < ApplicationRecord
   # @param champion [String] The champion name
   def set_priority_pick(role:, champion:)
     self.priority_picks ||= {}
-    self.priority_picks[role] = champion
+    priority_picks[role] = champion
   end
 
   # Get comfort picks from scouting data for opponent
@@ -151,9 +151,7 @@ class DraftPlan < ApplicationRecord
   def validate_bans_structure
     return if our_bans.blank?
 
-    unless our_bans.is_a?(Array) && our_bans.all? { |b| b.is_a?(String) }
-      errors.add(:our_bans, 'must be an array of strings')
-    end
+    errors.add(:our_bans, 'must be an array of strings') unless our_bans.is_a?(Array) && our_bans.all?(String)
 
     errors.add(:our_bans, 'cannot exceed 5 bans') if our_bans.size > 5
   end
@@ -161,7 +159,7 @@ class DraftPlan < ApplicationRecord
   def validate_opponent_picks_structure
     return if opponent_picks.blank?
 
-    unless opponent_picks.is_a?(Array) && opponent_picks.all? { |p| p.is_a?(String) }
+    unless opponent_picks.is_a?(Array) && opponent_picks.all?(String)
       errors.add(:opponent_picks, 'must be an array of strings')
     end
 

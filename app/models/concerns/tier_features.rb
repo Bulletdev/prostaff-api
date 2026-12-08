@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable Metrics/ModuleLength
+# rubocop:disable-next Metrics/ModuleLength
 module TierFeatures
   extend ActiveSupport::Concern
 
@@ -272,4 +272,3 @@ module TierFeatures
     tier&.to_sym || :tier_3_amateur
   end
 end
-# rubocop:enable Metrics/ModuleLength

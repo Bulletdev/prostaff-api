@@ -47,7 +47,7 @@ class PingProfileService
   end
 
   def aggregate_ping_totals(stats)
-    totals = ALL_PING_KEYS.each_with_object({}) { |k, h| h[k] = 0 }
+    totals = ALL_PING_KEYS.to_h { |k| [k, 0] }
     stats.each do |stat|
       next if stat.pings.blank?
 
@@ -91,7 +91,7 @@ class PingProfileService
       games_analyzed: 0,
       total_pings: 0,
       avg_pings_per_game: 0,
-      breakdown: ALL_PING_KEYS.each_with_object({}) { |k, h| h[k] = 0 },
+      breakdown: ALL_PING_KEYS.to_h { |k| [k, 0] },
       scores: zeroed_scores,
       profile_label: 'unknown'
     }

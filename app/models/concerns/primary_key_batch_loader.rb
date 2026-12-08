@@ -29,11 +29,11 @@ module PrimaryKeyBatchLoader
         [table_oids]
       )
 
-      result.each_with_object({}) do |row, hash|
-        hash[row['table_oid']] = {
+      result.to_h do |row|
+        [row['table_oid'], {
           table_name: row['table_name'],
           columns: row['primary_key_columns']
-        }
+        }]
       end
     end
 

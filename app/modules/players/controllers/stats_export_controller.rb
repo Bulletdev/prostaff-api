@@ -86,8 +86,8 @@ module Players
       end
 
       def build_row_hash(stat)
-        EXPORT_FIELDS.each_with_object({}) do |field, hash|
-          hash[field] = export_field_value(stat, field)
+        EXPORT_FIELDS.to_h do |field|
+          [field, export_field_value(stat, field)]
         end
       end
 

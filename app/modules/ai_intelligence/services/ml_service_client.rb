@@ -32,9 +32,14 @@
 #   MlServiceClient::MlServiceError          — upstream returned non-2xx or bad JSON
 module MlServiceClient
   # ── Error hierarchy ────────────────────────────────────────────────────────
-  MlServiceDisabledError = Class.new(StandardError)
-  MlCircuitOpenError     = Class.new(StandardError)
-  MlServiceError         = Class.new(StandardError)
+  class MlServiceDisabledError < StandardError
+  end
+
+  class MlCircuitOpenError < StandardError
+  end
+
+  class MlServiceError < StandardError
+  end
 
   # ── Redis keys ─────────────────────────────────────────────────────────────
   CIRCUIT_FAILURES_KEY   = 'ml_circuit:failures'

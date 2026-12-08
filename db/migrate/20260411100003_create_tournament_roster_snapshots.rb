@@ -10,9 +10,9 @@ class CreateTournamentRosterSnapshots < ActiveRecord::Migration[7.2]
       t.references :player,          null: false, foreign_key: true, type: :uuid
 
       # Snapshot fields — copied from player at lock time, immutable
-      t.string  :summoner_name, null: false
-      t.string  :role # top | jungle | mid | adc | support
-      t.string  :position, null: false # starter | substitute
+      t.string :summoner_name, null: false
+      t.string :role # top | jungle | mid | adc | support
+      t.string :position, null: false # starter | substitute
 
       t.datetime :locked_at, null: false, default: -> { 'NOW()' }
 

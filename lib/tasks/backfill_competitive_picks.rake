@@ -20,7 +20,7 @@
 #   ORGANIZATION_ID  — if set, only backfill matches for that org (integer)
 #   DRY_RUN          — if "true", log changes but do not save (default: false)
 
-# rubocop:disable Metrics/BlockLength
+# rubocop:disable-next Metrics/BlockLength
 namespace :competitive do
   desc 'Backfill full player stats (cs, gold, damage, items, runes…) into existing competitive_matches'
   task backfill_picks: :environment do
@@ -117,4 +117,3 @@ namespace :competitive do
     nil
   end
 end
-# rubocop:enable Metrics/BlockLength

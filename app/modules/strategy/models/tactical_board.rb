@@ -41,9 +41,9 @@ class TacticalBoard < ApplicationRecord # rubocop:disable Metrics/ClassLength
     validate_coordinates!(x, y)
 
     self.map_state ||= { 'players' => [] }
-    self.map_state['players'] ||= []
+    map_state['players'] ||= []
 
-    self.map_state['players'] << {
+    map_state['players'] << {
       'role' => role,
       'champion' => champion,
       'x' => x.to_f,
@@ -99,7 +99,7 @@ class TacticalBoard < ApplicationRecord # rubocop:disable Metrics/ClassLength
       annotation['end_y'] = options[:end_y].to_f
     end
 
-    self.annotations << annotation
+    annotations << annotation
   end
 
   # Remove an annotation
@@ -112,7 +112,7 @@ class TacticalBoard < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # Clear all player markers
   def clear_players
     self.map_state ||= {}
-    self.map_state['players'] = []
+    map_state['players'] = []
   end
 
   # Clear all annotations

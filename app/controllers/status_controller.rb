@@ -151,8 +151,8 @@ class StatusController < ActionController::API
 
   def build_uptime_history
     bulk = StatusSnapshot.bulk_uptime_by_day(days: 90)
-    StatusIncident::COMPONENTS.each_with_object({}) do |component, hash|
-      hash[component] = bulk[component] || []
+    StatusIncident::COMPONENTS.to_h do |component|
+      [component, bulk[component] || []]
     end
   rescue StandardError => e
     Rails.logger.error("[STATUS] Failed to build uptime history: #{e.message}")

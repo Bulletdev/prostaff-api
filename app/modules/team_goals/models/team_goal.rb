@@ -38,7 +38,7 @@
 # @example Track progress
 #   goal.update_progress!(8.0)
 #   goal.mark_as_completed! if goal.progress >= 100
-# rubocop:disable Metrics/ClassLength
+# rubocop:disable-next Metrics/ClassLength
 class TeamGoal < ApplicationRecord
   include OrganizationScoped
   include Constants
@@ -274,4 +274,3 @@ class TeamGoal < ApplicationRecord
     )
   end
 end
-# rubocop:enable Metrics/ClassLength

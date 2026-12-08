@@ -26,7 +26,8 @@ class CircuitBreakerService
   RECOVERY_TIMEOUT  = 60
   HALF_OPEN_MAX     = 2
 
-  CircuitOpenError = Class.new(StandardError)
+  class CircuitOpenError < StandardError
+  end
 
   # @param service_name [String] unique name for this circuit (used as Redis key prefix)
   # @return [Object] return value of the block

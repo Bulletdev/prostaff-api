@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Handles external URL redirects via a relay endpoint
 class RelayController < ApplicationController
   def redirect
     target = params[:to].to_s

@@ -235,8 +235,7 @@ module Competitive
         service = LeaguepediaRecoveryService.new(current_organization)
         games   = service.diagnose_missing(overview_page: overview_page, our_team: our_team)
 
-        missing = games.reject { |g| g[:present_in_db] }
-        present = games.select { |g| g[:present_in_db] }
+        present, missing = games.partition { |g| g[:present_in_db] }
 
         render json: {
           message: "Diagnosis complete for #{our_team}",
