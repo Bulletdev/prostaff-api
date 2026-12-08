@@ -280,115 +280,47 @@ jobs:
           echo "Version: ${{ needs.build.outputs.version }}"
           echo "Time: $(date)"
 
-      - name: Deploy to production server
+      - name: Deploy via Coolify API
         env:
           PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
           PRODUCTION_USER: ${{ secrets.PRODUCTION_USER }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.build.outputs.version }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
         run: |
-          ssh -T -o StrictHostKeyChecking=no ${PRODUCTION_USER}@${PRODUCTION_HOST} << 'ENDSSH'
-            set -e
+          RESPONSE=$(ssh -o StrictHostKeyChecking=no ${PRODUCTION_USER}@${PRODUCTION_HOST} \
+            "curl -sf -X POST 'http://localhost:8000/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=true' \
+            -H 'Authorization: Bearer ${COOLIFY_TOKEN}' \
+            -H 'Accept: application/json'")
+          echo "Coolify response: $RESPONSE"
+          DEPLOYMENT_UUID=$(echo "$RESPONSE" | jq -r '.deployments[0].deployment_uuid')
+          if [ -z "$DEPLOYMENT_UUID" ] || [ "$DEPLOYMENT_UUID" = "null" ]; then
+            echo "Failed to trigger deployment"
+            exit 1
+          fi
+          echo "Deployment queued: $DEPLOYMENT_UUID"
+          echo "DEPLOYMENT_UUID=$DEPLOYMENT_UUID" >> $GITHUB_ENV
 
-            echo "🚀 Starting PRODUCTION deployment..."
-            echo "⚠️  This will affect LIVE users"
-
-            # Navigate to project directory
-            cd /var/www/prostaff-api || exit 1
-
-            # Pull latest changes
-            echo "📥 Pulling version ${{ needs.build.outputs.version }}..."
-            git fetch --all --tags
-            git checkout tags/${{ needs.build.outputs.version }} -b deploy-${{ needs.build.outputs.version }} || git checkout ${{ needs.build.outputs.version }}
-
-            # Login to GitHub Container Registry
-            echo "🔐 Logging in to container registry..."
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-
-            # Create comprehensive backup
-            echo "💾 Creating full database backup..."
-            docker-compose -f docker/docker-compose.production.yml run --rm backup
-
-            # Verify backup
-            LATEST_BACKUP=$(ls -t backups/*.sql.gz | head -1)
-            if [ -z "$LATEST_BACKUP" ]; then
-              echo "❌ Backup verification failed!"
-              exit 1
+      - name: Wait for Coolify deployment
+        env:
+          PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+          PRODUCTION_USER: ${{ secrets.PRODUCTION_USER }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: |
+          echo "Waiting for Coolify to finish deployment..."
+          for i in $(seq 1 40); do
+            STATUS=$(ssh -o StrictHostKeyChecking=no ${PRODUCTION_USER}@${PRODUCTION_HOST} \
+              "curl -sf 'http://localhost:8000/api/v1/applications/${COOLIFY_APP_UUID}' \
+              -H 'Authorization: Bearer ${COOLIFY_TOKEN}'" | jq -r '.status // "unknown"')
+            echo "Attempt $i/40 - Status: $STATUS"
+            if echo "$STATUS" | grep -qi "running"; then
+              echo "Deployment completed successfully"
+              exit 0
             fi
-            echo "✅ Backup created: $LATEST_BACKUP"
-
-            # Store current version for rollback
-            CURRENT_VERSION=$(docker ps --filter "name=prostaff-api" --format "{{.Image}}")
-            echo "$CURRENT_VERSION" > .rollback_version
-            echo "📝 Current version saved for rollback: $CURRENT_VERSION"
-
-            # Pull new images
-            echo "📦 Pulling production images..."
-            docker-compose -f docker/docker-compose.production.yml pull
-
-            # Pre-migration health check
-            echo "🏥 Pre-deployment health check..."
-            curl -f https://api.prostaff.gg/up || echo "⚠️  Current deployment might be down"
-
-            # Run migrations in a separate container first (test run)
-            echo "🧪 Testing migrations..."
-            docker-compose -f docker/docker-compose.production.yml run --rm api bundle exec rails db:migrate:status
-
-            # Deploy with rolling update
-            echo "🔄 Deploying new version with zero downtime..."
-            docker-compose -f docker/docker-compose.production.yml up -d --no-deps --scale api=4 api
-            sleep 5
-            docker-compose -f docker/docker-compose.production.yml up -d --no-deps --scale api=2 --remove-orphans api
-
-            # Wait for new containers to be healthy
-            echo "⏳ Waiting for new instances to be healthy..."
             sleep 15
-
-            # Run migrations on production
-            echo "📊 Running database migrations..."
-            docker-compose -f docker/docker-compose.production.yml exec -T api bundle exec rails db:migrate
-
-            # Restart all services
-            echo "🔄 Restarting all services..."
-            docker-compose -f docker/docker-compose.production.yml restart sidekiq
-
-            # Extended health check
-            echo "🏥 Running comprehensive health checks..."
-            HEALTH_CHECK_PASSED=false
-            for i in {1..20}; do
-              if curl -f -s https://api.prostaff.gg/up > /dev/null; then
-                echo "✅ Health check passed (attempt $i)"
-                HEALTH_CHECK_PASSED=true
-                break
-              else
-                echo "  Attempt $i/20 failed, waiting..."
-                sleep 5
-              fi
-            done
-
-            if [ "$HEALTH_CHECK_PASSED" = false ]; then
-              echo "❌ Health check failed - INITIATING ROLLBACK!"
-
-              # Rollback
-              ROLLBACK_VERSION=$(cat .rollback_version)
-              echo "🔄 Rolling back to: $ROLLBACK_VERSION"
-              docker-compose -f docker/docker-compose.production.yml down
-              # Restore previous version
-              docker-compose -f docker/docker-compose.production.yml up -d
-
-              exit 1
-            fi
-
-            # Cleanup old images and containers
-            echo "🧹 Cleaning up old resources..."
-            docker image prune -af --filter "until=72h"
-            docker container prune -f
-
-            # Final verification
-            echo "✅ Production deployment completed successfully!"
-            echo "Version: ${{ needs.build.outputs.version }}"
-            echo "Deployment time: $(date)"
-          ENDSSH
+          done
+          echo "Deployment did not complete within 10 minutes"
+          exit 1
 
       - name: Post-deployment verification
         run: |
