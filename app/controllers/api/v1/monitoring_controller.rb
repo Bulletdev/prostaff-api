@@ -135,8 +135,8 @@ module Api
       end
 
       def build_queue_depths
-        Sidekiq::Queue.all.each_with_object({}) do |queue, hash|
-          hash[queue.name] = queue.size
+        Sidekiq::Queue.all.to_h do |queue|
+          [queue.name, queue.size]
         end
       end
 
@@ -144,8 +144,8 @@ module Api
       # a hash with staleness status. Jobs that have never run return stale: true.
       def build_job_heartbeats
         Sidekiq.redis do |redis|
-          SCHEDULED_JOBS.each_with_object({}) do |config, hash|
-            hash[config[:name]] = build_heartbeat_entry(redis, config)
+          SCHEDULED_JOBS.to_h do |config|
+            [config[:name], build_heartbeat_entry(redis, config)]
           end
         end
       rescue StandardError => e

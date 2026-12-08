@@ -18,8 +18,8 @@
 #   # => Array of TournamentMatch
 class BracketGeneratorService
   UB_ROUNDS = [
-    { label: 'UB Round 1',   order: 1, matches: 8 },
-    { label: 'UB Round 2',   order: 2, matches: 4 },
+    { label: 'UB Round 1', order: 1, matches: 8 },
+    { label: 'UB Round 2', order: 2, matches: 4 },
     { label: 'UB Semifinals', order: 3, matches: 2 },
     { label: 'UB Final', order: 4, matches: 1 }
   ].freeze
@@ -102,9 +102,8 @@ class BracketGeneratorService
     )
   end
 
-  # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
   def wire_bracket(all)
-    ubr1 = all['UB Round 1']     # 8 matches
+    ubr1 = all['UB Round 1'] # 8 matches
     ubr2 = all['UB Round 2']     # 4 matches
     ubsf = all['UB Semifinals']  # 2 matches
     ubf  = all['UB Final']       # 1 match
@@ -180,5 +179,4 @@ class BracketGeneratorService
 
     # Grand Final: no next matches (nil) — tournament ends
   end
-  # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 end

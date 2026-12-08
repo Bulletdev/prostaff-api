@@ -132,8 +132,8 @@ module Analytics
           overall: overall,
           breakdown: {
             dragon_contribution: (dragon_adv * 30).round(1),
-            baron_contribution: (baron_adv  * 30).round(1),
-            tower_contribution: (tower_adv  * 25).round(1),
+            baron_contribution: (baron_adv * 30).round(1),
+            tower_contribution: (tower_adv * 25).round(1),
             inhibitor_contribution: (inhib_adv * 15).round(1)
           },
           trend: build_objective_trend(matches)

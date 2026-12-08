@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable Metrics/BlockLength
+# rubocop:disable-next Metrics/BlockLength
 namespace :ai do
   desc 'Backtest AI win probability prediction accuracy. Usage: rake ai:backtest LEAGUE=CBLOL'
   task backtest: :environment do
@@ -93,4 +93,3 @@ namespace :ai do
     puts accuracy >= 58.0 ? '[AI Backtest] PASS (target: 58%)' : '[AI Backtest] FAIL (target: 58%)'
   end
 end
-# rubocop:enable Metrics/BlockLength

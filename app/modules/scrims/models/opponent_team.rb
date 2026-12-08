@@ -143,7 +143,7 @@ class OpponentTeam < ApplicationRecord
     return if strengths.include?(strength)
 
     self.strengths ||= []
-    self.strengths << strength
+    strengths << strength
     save
   end
 
@@ -151,21 +151,21 @@ class OpponentTeam < ApplicationRecord
     return if weaknesses.include?(weakness)
 
     self.weaknesses ||= []
-    self.weaknesses << weakness
+    weaknesses << weakness
     save
   end
 
   def remove_strength(strength)
     return unless strengths.include?(strength)
 
-    self.strengths.delete(strength)
+    strengths.delete(strength)
     save
   end
 
   def remove_weakness(weakness)
     return unless weaknesses.include?(weakness)
 
-    self.weaknesses.delete(weakness)
+    weaknesses.delete(weakness)
     save
   end
 

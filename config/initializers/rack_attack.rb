@@ -10,11 +10,6 @@ module Rack
         @remote_ip ||= env['action_dispatch.remote_ip']&.to_s || ip
       end
     end
-  end
-end
-
-module Rack
-  class Attack
     # Disable entirely in test - specs use Rack::Test which sends no User-Agent
     # and IP is 127.0.0.1 but the safelist proc order doesn't guarantee it runs first.
     Rack::Attack.enabled = false if Rails.env.test?

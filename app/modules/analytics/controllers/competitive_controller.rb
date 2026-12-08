@@ -211,7 +211,7 @@ module Analytics
       end
 
       def initial_role_stats
-        PERFORMANCE_ROLES.each_with_object({}) { |r, h| h[r] = { games: 0, wins: 0, champions: Hash.new(0) } }
+        PERFORMANCE_ROLES.to_h { |r| [r, { games: 0, wins: 0, champions: Hash.new(0) }] }
       end
 
       def accumulate_match_picks(role_stats, match)

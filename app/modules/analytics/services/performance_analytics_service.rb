@@ -397,7 +397,7 @@ class PerformanceAnalyticsService
     player_participation_by_match = stats
                                     .group(:match_id)
                                     .select('match_id, SUM(kills + assists) AS participation')
-                                    .each_with_object({}) { |r, h| h[r.match_id] = r.participation.to_i }
+                                    .to_h { |r| [r.match_id, r.participation.to_i] }
 
     # Query 2: team's total kills per match (all players from same org)
     team_kills_by_match = PlayerMatchStat

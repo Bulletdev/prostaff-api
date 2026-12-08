@@ -11,7 +11,7 @@ module Tournaments
   class TournamentWalkoverJob < ApplicationJob
     queue_as :default
 
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+    # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     def perform(match_id)
       match = TournamentMatch.includes(:team_a, :team_b, :team_checkins).find_by(id: match_id)
       return unless match
@@ -32,7 +32,6 @@ module Tournaments
         broadcast_update(match)
       end
     end
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     private
 

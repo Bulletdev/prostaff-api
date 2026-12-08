@@ -60,8 +60,8 @@ class DiscordDmService
     }
 
     conn = Faraday.new do |f|
-      f.request  :json
-      f.adapter  Faraday.default_adapter
+      f.request :json
+      f.adapter Faraday.default_adapter
       f.options.timeout = 5
     end
 
