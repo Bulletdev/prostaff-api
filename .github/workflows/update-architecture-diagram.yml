@@ -31,7 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    
+    env:
+      BUNDLE_WITHOUT: ml
+
     steps:
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # v4
@@ -45,8 +47,6 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
           cache-version: 1
-        env:
-          BUNDLE_WITHOUT: ml
 
       - name: Update architecture diagram
         run: |
