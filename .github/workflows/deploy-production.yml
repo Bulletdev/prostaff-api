@@ -95,9 +95,9 @@ jobs:
         with:
           ruby-version: '3.4'
           bundler-cache: true
-
-      - name: Install dependencies
-        run: bundle install --jobs 4 --retry 3
+          cache-version: 1
+        env:
+          BUNDLE_WITHOUT: ml
 
       - name: Setup database
         env:
