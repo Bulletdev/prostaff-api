@@ -43,6 +43,8 @@ RSpec.configure do |config|
 
   config.infer_spec_type_from_file_location!
 
+  config.filter_run_excluding ml: true if ENV['BUNDLE_WITHOUT'].to_s.split(/[,:\s]+/).include?('ml')
+
   # Filter lines from Rails gems in backtraces.
   config.filter_rails_from_backtrace!
 

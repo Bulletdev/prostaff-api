@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe ChampionVectorBuilder do
+RSpec.describe ChampionVectorBuilder, :ml do
   let(:org) { create(:organization) }
 
   let(:our_picks) do

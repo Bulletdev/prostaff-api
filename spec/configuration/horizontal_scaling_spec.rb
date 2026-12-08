@@ -40,37 +40,41 @@ RSpec.describe 'Horizontal scaling configuration' do
       )
     end
 
-    let(:api_service) { compose.dig('services', 'api') }
+    let(:services) { compose['services'] }
+    let(:api_service) { services['api'] }
+    let(:api2_service) { services['api-2'] }
 
-    it 'runs the api service with 2 replicas' do
-      replicas = api_service.dig('deploy', 'replicas')
-      expect(replicas).to eq(2)
+    it 'runs two api service instances' do
+      msg = 'Two separate api services (api + api-2) provide horizontal scaling'
+      expect(api_service).not_to be_nil, msg
+      expect(api2_service).not_to be_nil, msg
     end
 
-    it 'does not define container_name on the api service' do
-      msg = 'container_name on api is incompatible with deploy.replicas — ' \
-            'Docker would fail with a duplicate name error on the second container'
+    it 'does not define container_name on api services' do
+      msg = 'container_name prevents scaling when using identical service images'
       expect(api_service['container_name']).to be_nil, msg
+      expect(api2_service['container_name']).to be_nil, msg
     end
 
-    it 'uses expose instead of host-bound ports on the api service' do
-      ports = api_service['ports']
-      expose = Array(api_service['expose'])
-      msg = 'ports: with a host bind (e.g. "3000:3000") conflicts with 2 replicas — ' \
-            'only one container can bind a given host port'
-      expect(ports).to be_nil, msg
-      expect(expose).to include('3000').or(include(3000))
+    it 'uses expose instead of host-bound ports on api services' do
+      msg = 'ports: with a host bind conflicts with multiple api containers — ' \
+            'use expose and let the reverse proxy route traffic'
+      [api_service, api2_service].each do |svc|
+        expect(svc['ports']).to be_nil, msg
+        expect(Array(svc['expose'])).to include('3000').or(include(3000))
+      end
     end
 
     it 'configures stop_grace_period above Puma worker_shutdown_timeout (30s)' do
-      grace = api_service['stop_grace_period']
       msg = 'stop_grace_period must be > worker_shutdown_timeout (30s) so Docker waits ' \
             'for Puma to drain in-flight requests before force-killing the container'
-      expect(grace).to eq('35s'), msg
+      [api_service, api2_service].each do |svc|
+        expect(svc['stop_grace_period']).to eq('35s'), msg
+      end
     end
 
     it 'does not scale the sidekiq service' do
-      sidekiq_replicas = compose.dig('services', 'sidekiq', 'deploy', 'replicas')
+      sidekiq_replicas = services.dig('sidekiq', 'deploy', 'replicas')
       msg = '2 Sidekiq containers would execute the 9 scheduled cron jobs twice each run'
       expect(sidekiq_replicas).to be_nil.or(eq(1)), msg
     end
