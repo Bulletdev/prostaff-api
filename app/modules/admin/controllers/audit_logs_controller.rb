@@ -8,6 +8,8 @@ module Admin
     # Only accessible to admin users.
     #
     class AuditLogsController < Api::V1::BaseController
+      REDACTED_FIELDS = %w[password_digest password password_hash secret token].freeze
+
       before_action :require_admin_access
 
       # GET /api/v1/admin/audit-logs
@@ -44,8 +46,6 @@ module Admin
           status: :forbidden
         )
       end
-
-      REDACTED_FIELDS = %w[password_digest password password_hash secret token].freeze
 
       def serialize_audit_log(log)
         {

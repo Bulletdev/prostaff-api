@@ -130,9 +130,10 @@ class User < ApplicationRecord
   end
 
   AUDIT_REDACTED_KEYS = %w[password_digest password password_hash].freeze
+  private_constant :AUDIT_REDACTED_KEYS
 
   def log_audit_trail
-    filtered = saved_changes.reject { |key, _| AUDIT_REDACTED_KEYS.include?(key) }
+    filtered = saved_changes.except(*AUDIT_REDACTED_KEYS)
     return if filtered.empty?
 
     AuditLog.create!(

@@ -105,9 +105,7 @@ module Rack
     # so we throttle all login attempts per email as a proxy - legitimate users
     # won't hit 10 attempts in 15 minutes.
     throttle('logins/email', limit: 10, period: 15.minutes) do |req|
-      if req.path == '/api/v1/auth/login' && req.post?
-        req.params['email']&.downcase&.strip.presence
-      end
+      req.params['email']&.downcase&.strip.presence if req.path == '/api/v1/auth/login' && req.post?
     end
 
     # Stricter throttle on admin endpoints (sensitive cross-tenant operations)

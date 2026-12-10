@@ -346,11 +346,8 @@ module Admin
       end
 
       def set_player
-        if current_user.platform_admin?
-          @player = Player.unscoped.find(params[:id])
-        else
-          @player = Player.unscoped.where(organization: current_organization).find(params[:id])
-        end
+        scope = current_user.platform_admin? ? Player.unscoped : Player.unscoped.where(organization: current_organization)
+        @player = scope.find(params[:id])
       rescue ActiveRecord::RecordNotFound
         render_error(
           message: 'Player not found',
