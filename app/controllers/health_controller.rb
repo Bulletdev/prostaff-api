@@ -54,12 +54,14 @@ class HealthController < ActionController::API
     all_healthy = checks.values.all? { |c| %w[ok disabled].include?(c[:status]) }
     http_status = all_healthy ? :ok : :service_unavailable
 
-    render json: {
+    response_body = {
       status: all_healthy ? 'ok' : 'degraded',
       timestamp: Time.current.iso8601,
-      service: 'ProStaff API',
-      checks: checks
-    }, status: http_status
+      service: 'ProStaff API'
+    }
+    response_body[:checks] = checks unless Rails.env.production?
+
+    render json: response_body, status: http_status
   end
 
   # GET /health/detailed

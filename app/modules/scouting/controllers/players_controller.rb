@@ -88,11 +88,21 @@ module Scouting
       end
 
       # PATCH /api/v1/scouting/players/:id
-      # Updates global target data OR watchlist data
+      # Updates watchlist data for any org. Global target fields require the
+      # target to be on the caller's watchlist (prevents cross-org modification).
       def update
         ActiveRecord::Base.transaction do
           tp = target_params.to_h
-          @target.update!(tp) if tp.any?
+          if tp.any?
+            unless @target.scouting_watchlists.exists?(organization: current_organization)
+              return render_error(
+                message: 'You can only modify targets on your watchlist',
+                code: 'FORBIDDEN',
+                status: :forbidden
+              )
+            end
+            @target.update!(tp)
+          end
           update_watchlist_if_params_present
           render_updated(serialized_target_response)
         end

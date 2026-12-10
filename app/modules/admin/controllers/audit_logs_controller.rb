@@ -14,6 +14,7 @@ module Admin
       # Lists all audit logs with filtering options
       def index
         scope = AuditLog.includes(:user, :organization)
+        scope = scope.where(organization: current_organization) unless current_user.platform_admin?
 
         # Apply filters (note: use params[:filter_action] to avoid conflict with Rails' reserved params[:action])
         scope = scope.where(action: params[:filter_action]) if params[:filter_action].present?
@@ -35,7 +36,7 @@ module Admin
       private
 
       def require_admin_access
-        return if current_user&.admin? || current_user&.owner?
+        return if current_user&.platform_admin? || current_user&.admin? || current_user&.owner?
 
         render_error(
           message: 'Admin access required',
@@ -43,6 +44,8 @@ module Admin
           status: :forbidden
         )
       end
+
+      REDACTED_FIELDS = %w[password_digest password password_hash secret token].freeze
 
       def serialize_audit_log(log)
         {
@@ -59,10 +62,16 @@ module Admin
           action: log.action,
           entity_type: log.entity_type,
           entity_id: log.entity_id,
-          old_values: log.old_values,
-          new_values: log.new_values,
+          old_values: sanitize_audit_values(log.old_values),
+          new_values: sanitize_audit_values(log.new_values),
           created_at: log.created_at.iso8601
         }
+      end
+
+      def sanitize_audit_values(values)
+        return values if values.blank?
+
+        values.reject { |key, _| REDACTED_FIELDS.include?(key.to_s) }
       end
     end
   end

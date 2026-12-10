@@ -150,18 +150,23 @@ class JwtService
     # the jti. The database blacklist (add_to_blacklist) is the durable record that
     # survives beyond the Redis TTL.
     #
+    # The old access token (passed via Authorization header) is also blacklisted so
+    # that a stolen token cannot survive past a legitimate refresh.
+    #
     # Flow:
-    #   1. JWT.decode (signature + expiry) — no blacklist DB check yet
-    #   2. Redis SET NX claim on jti — atomic gate against concurrent replays
+    #   1. JWT.decode (signature + expiry) - no blacklist DB check yet
+    #   2. Redis SET NX claim on jti - atomic gate against concurrent replays
     #   3. type == 'refresh' assertion
     #   4. User lookup
-    #   5. Persist DB blacklist entry
-    #   6. Generate new token pair
+    #   5. Persist DB blacklist entry for old refresh token
+    #   6. Blacklist old access token (via linked_refresh_jti in its payload)
+    #   7. Generate new token pair
     #
     # @param refresh_token [String] The refresh token
+    # @param old_access_token [String, nil] The current access token to revoke
     # @return [Hash] New access and refresh tokens
     # @raise [TokenInvalidError, TokenExpiredError, TokenRevokedError, UserNotFoundError]
-    def refresh_access_token(refresh_token)
+    def refresh_access_token(refresh_token, old_access_token: nil)
       raw = JWT.decode(refresh_token, SECRET_KEY, true, { algorithm: 'HS256' })
       payload = HashWithIndifferentAccess.new(raw[0])
 
@@ -182,6 +187,9 @@ class JwtService
 
       # Persist durable blacklist entry so the token is rejected after Redis TTL too
       blacklist_token(refresh_token, payload: payload)
+
+      # Revoke old access token so a stolen token cannot outlive a refresh
+      blacklist_token(old_access_token) if old_access_token.present?
 
       generate_tokens(user)
     rescue JWT::ExpiredSignature
