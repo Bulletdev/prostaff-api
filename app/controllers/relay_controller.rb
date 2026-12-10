@@ -19,8 +19,9 @@ class RelayController < ApplicationController
       return render json: { error: 'Redirect target not allowed' }, status: :forbidden
     end
 
-    # nosemgrep: ruby.rails.security.audit.xss.avoid-redirect.avoid-redirect, ruby.rails.security.brakeman.check-redirect-to.check-redirect-to
-    redirect_to target, allow_other_host: true, status: :found
+    redirect_to( # nosemgrep: avoid-redirect, check-redirect-to
+      uri.to_s, allow_other_host: true, status: :found
+    )
   rescue URI::InvalidURIError
     head :bad_request
   end
