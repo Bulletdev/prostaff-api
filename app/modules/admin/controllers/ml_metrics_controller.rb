@@ -38,10 +38,10 @@ module Admin
       private
 
       def require_admin_or_staff!
-        return if current_user&.admin? || current_user&.owner? || current_user&.staff?
+        return if current_user&.platform_admin? || current_user&.staff?
 
         render_error(
-          message: 'Admin or staff access required',
+          message: 'Platform admin or staff access required',
           code: 'FORBIDDEN',
           status: :forbidden
         )

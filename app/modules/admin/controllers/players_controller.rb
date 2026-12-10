@@ -232,6 +232,12 @@ module Admin
       private
 
       def resolve_transfer_target(new_organization_id)
+        unless current_user.platform_admin?
+          render_error(message: 'Only platform admins can transfer players between organizations',
+                       code: 'FORBIDDEN', status: :forbidden)
+          return nil
+        end
+
         unless new_organization_id.present?
           render_error(message: 'New organization ID is required', code: 'VALIDATION_ERROR',
                        status: :unprocessable_entity)
@@ -282,7 +288,7 @@ module Admin
       #
       # @return [ActiveRecord::Relation]
       def build_index_scope
-        if current_user.admin?
+        if current_user.platform_admin?
           base = Player.unscoped
           params[:include_deleted] == 'true' ? base : base.where(deleted_at: nil)
         else
@@ -298,7 +304,7 @@ module Admin
       #
       # @return [Hash]
       def build_summary
-        if current_user.admin?
+        if current_user.platform_admin?
           build_global_summary
         else
           build_org_summary
@@ -330,7 +336,7 @@ module Admin
       end
 
       def require_admin_access
-        return if current_user.admin? || current_user.owner?
+        return if current_user&.platform_admin? || current_user&.admin? || current_user&.owner?
 
         render_error(
           message: 'Admin access required',
@@ -340,11 +346,8 @@ module Admin
       end
 
       def set_player
-        # Admin finds players across ALL orgs — must bypass OrganizationScoped default_scope.
-        # Access control is enforced by require_admin_access before_action on every action
-        # that calls set_player. Unscoped is intentional and safe in this admin context.
-        # nosemgrep: ruby.rails.security.brakeman.check-unscoped-find.check-unscoped-find
-        @player = Player.unscoped.find(params[:id])
+        scope = current_user.platform_admin? ? Player.unscoped : Player.unscoped.where(organization: current_organization)
+        @player = scope.find(params[:id])
       rescue ActiveRecord::RecordNotFound
         render_error(
           message: 'Player not found',

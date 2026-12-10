@@ -93,9 +93,29 @@ module Rack
       req.remote_ip
     end
 
-    # Throttle login attempts
+    # Throttle login attempts by IP
     throttle('logins/ip', limit: 5, period: 20.seconds) do |req|
       req.remote_ip if req.path == '/api/v1/auth/login' && req.post?
+    end
+
+    # Account lockout: block login for a specific email after 10 failed attempts in 15 minutes.
+    # Fail2Ban counts only requests where the block returns truthy (failed logins),
+    # and bans the discriminator (email) once maxretry is exceeded.
+    # The response status is not available in Rack::Attack (runs before the app),
+    # so we throttle all login attempts per email as a proxy - legitimate users
+    # won't hit 10 attempts in 15 minutes.
+    throttle('logins/email', limit: 10, period: 15.minutes) do |req|
+      req.params['email']&.downcase&.strip.presence if req.path == '/api/v1/auth/login' && req.post?
+    end
+
+    # Stricter throttle on admin endpoints (sensitive cross-tenant operations)
+    throttle('admin/ip', limit: 30, period: 1.minute) do |req|
+      req.remote_ip if req.path.start_with?('/api/v1/admin')
+    end
+
+    # Stricter throttle on scouting endpoints
+    throttle('scouting/ip', limit: 60, period: 1.minute) do |req|
+      req.remote_ip if req.path.start_with?('/api/v1/scouting')
     end
 
     # Throttle registration — 10/hour per IP to allow shared NAT (office, household)

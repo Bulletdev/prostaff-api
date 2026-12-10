@@ -87,6 +87,10 @@ class User < ApplicationRecord
     %w[admin owner].include?(role)
   end
 
+  def platform_admin?
+    platform_admin == true
+  end
+
   def support_staff?
     role == 'support_staff'
   end
@@ -125,15 +129,21 @@ class User < ApplicationRecord
     self.password_digest = Authentication::PasswordHasher.hash(password)
   end
 
+  AUDIT_REDACTED_KEYS = %w[password_digest password password_hash].freeze
+  private_constant :AUDIT_REDACTED_KEYS
+
   def log_audit_trail
+    filtered = saved_changes.except(*AUDIT_REDACTED_KEYS)
+    return if filtered.empty?
+
     AuditLog.create!(
       organization: organization,
       user: self,
       action: 'update',
       entity_type: 'User',
       entity_id: id,
-      old_values: saved_changes.transform_values(&:first),
-      new_values: saved_changes.transform_values(&:last)
+      old_values: filtered.transform_values(&:first),
+      new_values: filtered.transform_values(&:last)
     )
   end
 end

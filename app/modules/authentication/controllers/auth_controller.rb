@@ -261,7 +261,8 @@ module Authentication
         end
 
         begin
-          tokens = JwtService.refresh_access_token(refresh_token)
+          old_access = request.headers['Authorization']&.split&.last
+          tokens = JwtService.refresh_access_token(refresh_token, old_access_token: old_access)
           render_success(tokens, message: 'Token refreshed successfully')
         rescue JwtService::AuthenticationError => e
           render_error(

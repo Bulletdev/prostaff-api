@@ -17,8 +17,16 @@ module Scrims
       before_action :verify_team_usage!, only: %i[update destroy]
 
       # GET /api/v1/scrims/opponent_teams
+      #
+      # By default returns only teams the current organization has scrims with.
+      # Pass ?discover=true to search the shared pool (read-only discovery).
       def index
-        teams = apply_opponent_team_filters(OpponentTeam.all.order(:name))
+        base = if params[:discover] == 'true'
+                 OpponentTeam.all
+               else
+                 OpponentTeam.where(id: current_organization.scrims.select(:opponent_team_id))
+               end
+        teams = apply_opponent_team_filters(base.order(:name))
         teams = apply_opponent_team_search(teams)
         teams = teams.page(params[:page] || 1).per(params[:per_page] || 20)
 

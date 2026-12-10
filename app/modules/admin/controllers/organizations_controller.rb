@@ -36,10 +36,10 @@ module Admin
       private
 
       def require_admin_access
-        return if current_user&.admin? || current_user&.owner?
+        return if current_user&.platform_admin?
 
         render_error(
-          message: 'Admin access required',
+          message: 'Platform admin access required',
           code: 'FORBIDDEN',
           status: :forbidden
         )

@@ -13,10 +13,10 @@ RSpec.describe DiscordDmService do
 
   # Helpers to create users with discord_user_id set
   let!(:target_admin) do
-    create(:user, :admin, organization: target_org, discord_user_id: '123456789012345678')
+    create(:user, :admin, organization: target_org, discord_user_id: 'disc_target_000001')
   end
   let!(:requesting_admin) do
-    create(:user, :admin, organization: requesting_org, discord_user_id: '987654321098765432')
+    create(:user, :admin, organization: requesting_org, discord_user_id: 'disc_requester_001')
   end
 
   before do
