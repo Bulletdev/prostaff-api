@@ -7,7 +7,7 @@
 # and current_organization in the Rack environment for downstream controllers.
 #
 # @example Authorization Header
-#   Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+#   Authorization: Bearer <jwt-token>
 #
 # Features:
 # - Automatic token extraction from Authorization header
