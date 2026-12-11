@@ -172,6 +172,9 @@ class TrueSkillService
 
       rating_rows << {
         id: rating.id,
+        player_id: rating.player_id,
+        organization_id: rating.organization_id,
+        role: data[:role],
         mu: new_v[:mu],
         sigma: new_v[:sigma],
         games_played: rating.games_played + 1,
