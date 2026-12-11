@@ -4,7 +4,7 @@ require 'swagger_helper'
 
 RSpec.describe 'Admin API', type: :request do
   let(:organization) { create(:organization) }
-  let(:user) { create(:user, :owner, organization: organization) }
+  let(:user) { create(:user, :owner, :platform_admin, organization: organization) }
   let(:Authorization) { "Bearer #{JwtService.generate_tokens(user)[:access_token]}" }
 
   # ---------------------------------------------------------------------------
