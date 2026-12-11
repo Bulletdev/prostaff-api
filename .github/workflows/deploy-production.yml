@@ -268,11 +268,14 @@ jobs:
           ref: ${{ github.event.inputs.version || github.ref }}
 
       - name: Setup SSH
+        env:
+          PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+          PRODUCTION_SSH_KEY_B64: ${{ secrets.PRODUCTION_SSH_KEY_B64 }}
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.PRODUCTION_SSH_KEY_B64 }}" | base64 -d > ~/.ssh/id_rsa
+          echo "$PRODUCTION_SSH_KEY_B64" | base64 -d > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H ${{ secrets.PRODUCTION_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -T 60 -H "$PRODUCTION_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
 
       - name: Create deployment announcement
         run: |
@@ -287,7 +290,8 @@ jobs:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
           COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
         run: |
-          RESPONSE=$(ssh -o StrictHostKeyChecking=no ${PRODUCTION_USER}@${PRODUCTION_HOST} \
+          RESPONSE=$(ssh -o StrictHostKeyChecking=no -o ConnectTimeout=60 -o ServerAliveInterval=15 \
+            ${PRODUCTION_USER}@${PRODUCTION_HOST} \
             "curl -sf -X POST 'http://localhost:8000/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=true' \
             -H 'Authorization: Bearer ${COOLIFY_TOKEN}' \
             -H 'Accept: application/json'")
@@ -309,7 +313,8 @@ jobs:
         run: |
           echo "Waiting for Coolify to finish deployment..."
           for i in $(seq 1 40); do
-            STATUS=$(ssh -o StrictHostKeyChecking=no ${PRODUCTION_USER}@${PRODUCTION_HOST} \
+            STATUS=$(ssh -o StrictHostKeyChecking=no -o ConnectTimeout=60 -o ServerAliveInterval=15 \
+              ${PRODUCTION_USER}@${PRODUCTION_HOST} \
               "curl -sf 'http://localhost:8000/api/v1/applications/${COOLIFY_APP_UUID}' \
               -H 'Authorization: Bearer ${COOLIFY_TOKEN}'" | jq -r '.status // "unknown"')
             echo "Attempt $i/40 - Status: $STATUS"
