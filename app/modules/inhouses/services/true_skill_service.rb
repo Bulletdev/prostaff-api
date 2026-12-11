@@ -192,12 +192,12 @@ class TrueSkillService
     PlayerInhouseRating.upsert_all(
       rating_rows,
       unique_by: :id,
-      update_only: %i[mu sigma games_played wins losses updated_at]
+      update_only: %i[mu sigma games_played wins losses]
     )
     InhouseParticipation.upsert_all(
       participation_rows,
       unique_by: :id,
-      update_only: %i[mu_snapshot sigma_snapshot mmr_delta updated_at]
+      update_only: %i[mu_snapshot sigma_snapshot mmr_delta]
     )
   end
   private_class_method :persist_updates
