@@ -4,8 +4,8 @@ require 'rails_helper'
 
 RSpec.describe 'Admin Organizations API', type: :request do
   let(:organization) { create(:organization) }
-  let(:admin_user)   { create(:user, :admin, organization: organization) }
-  let(:owner_user)   { create(:user, :owner, organization: organization) }
+  let(:admin_user)   { create(:user, :admin, :platform_admin, organization: organization) }
+  let(:owner_user)   { create(:user, :owner, :platform_admin, organization: organization) }
   let(:viewer_user)  { create(:user, :viewer, organization: organization) }
 
   let!(:org_a) { create(:organization) }

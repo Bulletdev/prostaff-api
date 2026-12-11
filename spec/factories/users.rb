@@ -31,5 +31,9 @@ FactoryBot.define do
     trait :viewer do
       role { 'viewer' }
     end
+
+    trait :platform_admin do
+      platform_admin { true }
+    end
   end
 end
