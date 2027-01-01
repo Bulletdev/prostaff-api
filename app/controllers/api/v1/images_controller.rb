@@ -73,7 +73,10 @@ module Api
         # Re-derive host from our constant so downstream calls receive a value
         # that does not trace back to params[:url] in taint analysis.
         safe_host = ALLOWED_DOMAINS.find { |d| d == uri.host }
-        safe_path  = uri.path.to_s.delete("\r\n\x00")
+        # Remove trailing slashes: image paths never end in '/', and stored
+        # URLs sometimes carry one (e.g. "...logo.png/"), which makes the CDN
+        # return 404 and the proxy fail. Normalizing keeps the proxy resilient.
+        safe_path  = uri.path.to_s.delete("\r\n\x00").sub(%r{/+\z}, '')
         safe_query = uri.query&.delete("\r\n\x00")
         URI::HTTPS.build(host: safe_host, path: safe_path, query: safe_query)
       rescue URI::InvalidURIError, URI::InvalidComponentError
