@@ -31,6 +31,11 @@ module Api
       HTTP_TIMEOUT_OPTIONS = { open_timeout: 5, read_timeout: 10 }.freeze
       ALLOWED_IMAGE_EXTENSIONS = %w[.png .jpg .jpeg .gif .webp .svg .ico].freeze
 
+      # Fandom/wikia (static.wikia.nocookie.net) enforces hotlink protection and
+      # returns 403 unless the request carries a Referer from a fandom domain.
+      WIKIA_HOST = 'static.wikia.nocookie.net'
+      WIKIA_REFERER = 'https://lol.fandom.com/'
+
       # GET /api/v1/images/proxy
       # Proxies and caches external images
       #
@@ -128,6 +133,7 @@ module Api
                         **HTTP_TIMEOUT_OPTIONS) do |http|
           request = Net::HTTP::Get.new(uri.request_uri) # nosemgrep
           request['User-Agent'] = 'ProStaff-API/1.0 (Image Proxy)'
+          request['Referer'] = WIKIA_REFERER if host == WIKIA_HOST
           http.request(request)
         end
       end
